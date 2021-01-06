@@ -260,3 +260,15 @@ And, actually, I'd like to make wiki commits each time a normal commit is made, 
 ---
 
 Eventually this should work with other pre-existing hooks: https://stackoverflow.com/questions/26624368/handle-multiple-pre-commit-hooks
+
+## A really cool idea... keep track of commits in the notes
+
+Hmmmmm. You know what would be cool? If the notes had references to commits, so you could jump to the notes that were written at around the time of a commit.
+
+This sounds like a job for a post-commit hook. How would it work in the file, though? Unless I let myself edit the private notes file by appending the short commit hash... maybe the message too...
+
+That would be really nice because then we could add the commits as the TOC -- you'd be able to jump to the notes leading up to a given commit!
+
+Lemme try it :)
+
+Commit: [ea26c87](https://github.com/parkeraddison/noteful-repositories/commit/ea26c873bfe4c820ae973ea2c2220c8f4d6eab5f) HEAD -> use-wikis-dotfolder | Overhaul to add commit reference in notes. | 2021-01-05
