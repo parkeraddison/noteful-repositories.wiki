@@ -412,3 +412,14 @@ Commit: 2021-01-06 | HEAD -> use-wikis-dotfolder | Fix wiki missing config/credi
 
 7c4c6d3f80837ed53ed3280d0fc5039895f6653c
 
+Nice! Everything seems awesome! :happy:
+
+Ah, whoops. Probably need to remove env -i during push too.
+
+---
+
+Alrighty, I looked at the wiki on the github site and it didn't automatically convert the long commit hash. I like the header too because it makes an anchor that you can hop to!
+
+I've been playing around by editing the file on github and seeing the preview. I think I've settled on shoving the commit hash has a header and the following information into a blockquote to visually separate it from the notes. The anchor is still targetable!
+> ###### [1fd8161](https://github.com/parkeraddison/noteful-repositories/commit/1fd81610e9afc747ce249a9b52f26b8d2f0858f3)
+> "Fix wiki pushability; Settle on commit reference style." | HEAD -> use-wikis-dotfolder | 2021-01-06
