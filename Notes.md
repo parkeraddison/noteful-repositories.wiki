@@ -39,7 +39,7 @@ perl -0 -pe 's/REDACTED/ [REDACTED] /gs' infile
 
 it might be fun to use full blocks █ for redaction. But they might be annoying too!
 
-I'd like to be able to escape the pattern too. New pattern just uses a couple negative lookbehinds for this: `(?<!\\)REDACTED`. You want to see the redaction symbol (finally)? \REDACTED And this is the (unredacted) pattern: `(?<!\\)\REDACTED`
+I'd like to be able to escape the pattern too. New pattern just uses a couple negative lookbehinds for this: `(?<!\\)REDACTED`. You want to see the redaction symbol (finally)? \{~Here it is!\~} And this is the (unredacted) pattern: `(?<!\\)\{~.*?(?<!\\)\~}`
 
 ---
 
@@ -272,3 +272,143 @@ That would be really nice because then we could add the commits as the TOC -- yo
 Lemme try it :)
 
 Commit: [ea26c87](https://github.com/parkeraddison/noteful-repositories/commit/ea26c873bfe4c820ae973ea2c2220c8f4d6eab5f) HEAD -> use-wikis-dotfolder | Overhaul to add commit reference in notes. | 2021-01-05
+
+Nice!
+
+Tomorrow I should change it so that a heading is used, maybe have it just be the hash so you can jump to it.
+
+Welp, I just pushed. Time to check it out on the site!
+
+###### 01/06
+
+I'd like to experiment with the automatic linking, headings, etc.
+
+---
+
+### Can't rebase wiki during hook... but can if I run the script manually?
+
+Alright, I am **quite** confused at the moment.
+
+I've tried making commits but the pre-commit hook fails to pull --rebase. It gives me the following error:
+
+```
+error: cannot pull with rebase: You have unstaged changes.
+error: additionally, your index contains uncommitted changes.
+error: please commit or stash them.
+```
+
+But if I run the script manually `dash hooks/pre-commit` then it works fine without throwing the error. Something about the commit must be changing stuff? But *what*?
+
+Furthermore, if I go into the .wiki/ directory -- either before or after running a commit -- a git status shows no changes and I'm able to pull --rebase fine.
+
+Ah. I just substituted the pull for status, and got a fatal unable to read.
+
+https://stackoverflow.com/questions/3542854/calling-git-pull-from-a-git-post-update-hook
+
+I think I need to just use `git -C <path> ...` instead of trying to cd.
+
+:/ still got the rebase error. I'll try specifying `--git-dir` instead.
+
+The heck, still got the rebase error. But this time it only complained about uncommitted changes, not any unstaged changes.
+
+Git status still unable to read.
+
+Okay. Looks like I need to specify **both** -C and --git-dir. So `git -C .wiki/ --git-dir .git ...`, at least it worked from the terminal when I tried that.
+
+NOPE. Still unable to read hash. Honestly wtf is going on? I'm not quite sure. Why would something work when I run /bin/sh from the terminal, but not when /bin/sh is ran by the hook?
+
+Minimal example:
+
+```bash
+# File structure
+.wiki/.git...
+.git...
+hooks/pre-commit
+
+# pre-commit
+#!/bin/sh
+git -C .wiki --git-dir .git status
+exit 1
+
+# Try triggering hook
+> git commit -am 'test'
+fatal: unable to read bd6e8ef48c0119f72a2ee78ff06263848155a8bf
+
+# Try running manually
+> /bin/sh hooks/pre-commit
+On branch master
+Your branch is up to date with 'origin/master'.
+
+nothing to commit, working tree clean
+```
+
+I can user `log` instead of `status` -- and that works and shows me the .wiki logs.
+
+https://stackoverflow.com/questions/3542854/calling-git-pull-from-a-git-post-update-hook
+
+https://stackoverflow.com/questions/2314500/git-post-receive-hook-not-working
+
+https://stackoverflow.com/questions/4043609/getting-fatal-not-a-git-repository-when-using-post-update-hook-to-execut/4100577#4100577
+
+None of this is working.
+
+https://stackoverflow.com/questions/56023577/why-does-git-commands-fail-when-run-as-part-of-a-git-hook-in-a-subfolder
+
+https://stackoverflow.com/questions/4144853/from-command-line-ok-but-the-hook-git
+
+https://stackoverflow.com/a/3542926 -- At the end he mentioned `env -i` to ignore all environment variables. **This freakin works!**
+
+---
+
+Alright. Glad that's done with.
+
+Now I still have a bad substitution error in my post-commit file.
+
+```sh
+hashlink="[${commithash:0:7}]($repourl/commit/$commithash)"
+```
+
+I think this is just a POSIX thing.
+
+This is a really good resource for making portable scripts when we're used to the easiness of bash: https://wiki.ubuntu.com/DashAsBinSh
+
+Also, I'm facepalming a bit because I could just get the short has from the git log :)
+
+
+# [d36e72d](https://github.com/parkeraddison/noteful-repositories/commit/d36e72d213a5f23d636fb9e119bfe154cde3e8d5)
+Commit: 2021-01-06 | HEAD -> use-wikis-dotfolder | Fix git commands within git hooks; Test different commit references.
+
+d36e72d213a5f23d636fb9e119bfe154cde3e8d5
+
+
+
+Need to make some thing portable with POSIX shells. That's why the header is so large.
+
+Also, I'd like to only add a newline if the notes file doesn't already end in a newline.
+###### [c917e20](https://github.com/parkeraddison/noteful-repositories/commit/c917e20f8903e7100fa08451a30d534c435d3dc5)
+Commit: 2021-01-06 | HEAD -> use-wikis-dotfolder | Fix POSIX compliance, do newline check; Allow redaction to be escaped.
+
+
+c917e20f8903e7100fa08451a30d534c435d3dc5
+
+---
+
+So... this time the post-commit hook complained when I tried committing the changes to the wiki. But I'm realizing I didn't have this issue before.
+
+I'm going to try removing the env -i, and see if that changes anything. Ideally I'd be able to use the same config and credentials as in the main git repo when I commit.###### [53048dd](https://github.com/parkeraddison/noteful-repositories/commit/53048dd0bb2a3c37aabd71fb3fec0bdf4d2199a8)
+Commit: 2021-01-06 | HEAD -> use-wikis-dotfolder | Fix wiki missing config/credientials.
+
+
+53048dd0bb2a3c37aabd71fb3fec0bdf4d2199a8
+
+Wait. What just happened?
+
+I got the pull rebase error complaining that the index has uncommitted changes. Oh. Of course, the commit never went through last time. I should just run a stash... or reset and remove changes (they're being populated from the notes anyways).
+
+Also, the newline broke :( ... trying again!
+###### [7c4c6d3](https://github.com/parkeraddison/noteful-repositories/commit/7c4c6d3f80837ed53ed3280d0fc5039895f6653c)
+Commit: 2021-01-06 | HEAD -> use-wikis-dotfolder | Fix wiki missing config/credientials.
+
+
+7c4c6d3f80837ed53ed3280d0fc5039895f6653c
+
