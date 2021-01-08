@@ -423,3 +423,13 @@ Alrighty, I looked at the wiki on the github site and it didn't automatically co
 I've been playing around by editing the file on github and seeing the preview. I think I've settled on shoving the commit hash has a header and the following information into a blockquote to visually separate it from the notes. The anchor is still targetable!
 > ###### [1fd8161](https://github.com/parkeraddison/noteful-repositories/commit/1fd81610e9afc747ce249a9b52f26b8d2f0858f3)
 > "Fix wiki pushability; Settle on commit reference style." | HEAD -> use-wikis-dotfolder | 2021-01-06
+
+###### 01/08
+
+Okie dokes, I think I'm about ready to finalize this version.
+
+Soon I should probably make my first 'release' on GitHub to make it easy to run a couple commands to add the hooks to your repo, instead of needing to clone the repository or copy the files manually there could just be a curl of the release.
+
+Also, the README of a noteful repository should link to the wiki somewhere! I'm thinking a badge would be nice -- but having a Notes section that explains it also wouldn't hurt... hmmm.
+> ###### [5a77f89](https://github.com/parkeraddison/noteful-repositories/commit/5a77f890b2fe0877d3a36088e8b26280399e1f78)
+> "Add link to wiki and adjust readme." | HEAD -> use-wikis-dotfolder | 2021-01-08
